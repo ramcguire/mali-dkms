@@ -2433,6 +2433,14 @@ int kbase_csf_firmware_load_init(struct kbase_device *kbdev)
 
 	lockdep_assert_held(&kbdev->fw_load_lock);
 
+	/* kbase_csf_firmware_unload_term() leaves stale pointers, so a second
+	 * failure would free them again. A missing image can be retried.
+	 */
+	if (kbdev->csf.firmware_boot_tried) {
+		dev_err_once(kbdev->dev, "Firmware failed to start, reload the driver to retry");
+		return -EIO;
+	}
+
 	if (WARN_ON((kbdev->as_free & MCU_AS_BITMASK) == 0))
 		return -EINVAL;
 	kbdev->as_free &= ~MCU_AS_BITMASK;
@@ -2576,6 +2584,8 @@ int kbase_csf_firmware_load_init(struct kbase_device *kbdev)
 			goto err_out;
 		}
 	}
+
+	kbdev->csf.firmware_boot_tried = true;
 
 	ret = kbase_csf_firmware_trace_buffers_init(kbdev);
 	if (ret != 0) {

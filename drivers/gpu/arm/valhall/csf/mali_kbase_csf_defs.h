@@ -1644,6 +1644,8 @@ struct kbase_csf_user_reg {
  * @pma_dev:                Pointer to protected memory allocator device.
  * @firmware_inited:        Flag for indicating that the cold-boot stage of
  *                          the MCU has completed.
+ * @firmware_boot_tried:    Flag for indicating that the cold boot got as far as
+ *                          setting up state, which can't be done twice.
  * @firmware_reloaded:      Flag for indicating a firmware reload operation
  *                          in GPU reset has completed.
  * @firmware_reload_needed: Flag for indicating that the firmware needs to be
@@ -1732,6 +1734,7 @@ struct kbase_csf_device {
 	atomic64_t progress_timeout;
 	struct protected_memory_allocator_device *pma_dev;
 	bool firmware_inited;
+	bool firmware_boot_tried;
 	bool firmware_reloaded;
 	bool firmware_reload_needed;
 	bool firmware_full_reload_needed;
