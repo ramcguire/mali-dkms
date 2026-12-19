@@ -43,15 +43,6 @@ MALI_CONFIGS := \
 	CONFIG_MALI_PWRSOFT_765=y \
 	CONFIG_MALI_VALHALL_KUTF=n
 
-# Compile the CSF firmware straight into the module. With CONFIG_MALI_CSF_INCLUDE_FW
-# defined, csf/mali_kbase_csf_firmware.c #includes drivers/.../valhall/mali_csffw.h
-# (a ~1.4 MB `static u8 mali_csffw[]` blob); without it the driver falls back to
-# request_firmware() and needs a .mali_csffw.bin in /lib/firmware. The vendor kernel
-# sets it =y, but it is unprefixed and absent from the ARM Makefile's CONFIGS list,
-# so it is injected here as a compile define via KCFLAGS (which the kernel appends to
-# KBUILD_CFLAGS for every object) rather than through the CONFIG_* pass-through.
-export KCFLAGS := $(KCFLAGS) -DCONFIG_MALI_CSF_INCLUDE_FW=1
-
 .PHONY: all modules_install clean
 
 all:

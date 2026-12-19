@@ -38,11 +38,9 @@ under `DEBUG=y` and emit extra test modules). Everything else resolves to `n`, m
 the vendor config. `memory_group_manager` / `protected_memory_allocator` are **not** built
 (vendor `CONFIG_MALI_BASE_MODULES` is off); `valhall_kbase` uses its native MGM.
 
-The CSF firmware is **compiled into the module**, not loaded at runtime: the Makefile
-defines `CONFIG_MALI_CSF_INCLUDE_FW`, so `csf/mali_kbase_csf_firmware.c` embeds
-`drivers/gpu/arm/valhall/mali_csffw.h` (a ~1.4 MB `static u8 mali_csffw[]` blob). No
-`*.mali_csffw.bin` in `/lib/firmware` is required. (That symbol is unprefixed and not part
-of the ARM Makefile's config resolution, so it is injected via `KCFLAGS`.)
+The CSF firmware is loaded from `/lib/firmware`, not compiled in. Set the `fw_name` module
+parameter: linux-firmware's `arm/mali/arch10.8/mali_csffw.bin` works;
+`libmali`'s `mali_csffw.bin` doesn't start with this driver.
 
 ## Porting to mainline kernels (7.x)
 
